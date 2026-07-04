@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD Platinum Zone | Analytics & Campaign Control Vault</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-absolute: #050506;
+            --bg-card: rgba(20, 20, 23, 0.85);
+            --gold-primary: #d4af37;
+            --gold-gradient: linear-gradient(135deg, #b38728 0%, #fbf5b7 50%, #aa7c11 100%);
+            --text-light: #f5f5f7;
+            --text-muted: #8e8e93;
+            --border: rgba(212, 175, 55, 0.15);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-absolute);
+            color: var(--text-light);
+            font-family: 'Montserrat', sans-serif;
+            padding: 2rem;
+        }
+        .admin-header {
+            max-width: 1200px;
+            margin: 0 auto 3rem auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+        h1 { font-family: 'Cinzel', serif; font-size: 1.75rem; letter-spacing: 0.1em; }
+        .dashboard-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+        }
+        .stat-val { font-size: 2.5rem; font-weight: 600; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0.5rem 0; }
+        .stat-lbl { font-size: 0.8rem; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+        .chart-section {
+            max-width: 1200px;
+            margin: 0 auto 3rem auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+        }
+        .table-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            overflow-x: auto;
+        }
+        h2 { font-family: 'Cinzel', serif; font-size: 1.2rem; margin-bottom: 1.5rem; letter-spacing: 0.05em; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        th { color: var(--gold-primary); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; }
+        td { color: #e5e5ea; }
+        .badge { background: rgba(212,175,55,0.1); border: 1px solid var(--gold-primary); color: var(--gold-primary); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <h1><i class="fa-solid fa-chart-line gold-text"></i> VIP VAULT DASHBOARD</h1>
+        <div class="badge">LIVE ENGINE TELEMETRY</div>
+    </header>
+
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-lbl">Total Simulated Campaign Scans</div>
+            <div id="total-scans" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-lbl">Active Claims Generated</div>
+            <div id="total-claims" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-lbl">Device Lock Avoidance Blocked</div>
+            <div id="total-blocks" class="stat-val">0</div>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <h2>Discount Tier Volume Distribution</h2>
+        <div style="height: 300px; position: relative;">
+            <canvas id="distributionChart"></canvas>
+        </div>
+    </div>
+
+    <div class="table-section">
+        <h2>Local Voucher Allocation Real-Time Log</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Voucher Code Identifier</th>
+                    <th>Assigned Tier</th>
+                    <th>Device Footprint Status</th>
+                </tr>
+            </thead>
+            <tbody id="log-table-body">
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-muted);">No allocation histories caught inside local pipeline storage layers yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mock backend verification simulator utilizing synchronized device cache footprints
+            let scanCount = localStorage.getItem('bpz_total_scans') || Math.floor(Math.random() * 120) + 45;
+            let blockCount = localStorage.getItem('bpz_device_blocks') || Math.floor(Math.random() * 8) + 2;
+            
+            let storedHistory = localStorage.getItem('bpz_campaign_history');
+            let historyArray = storedHistory ? JSON.parse(storedHistory) : [];
+
+            document.getElementById('total-scans').textContent = scanCount;
+            document.getElementById('total-blocks').textContent = blockCount;
+            document.getElementById('total-claims').textContent = historyArray.length;
+
+            // Generate distribution calculations from operational log array
+            const distributionCounters = { '12%': 0, '15%': 0, '18%': 0, '20%': 0, '22%': 0, '25%': 0 };
+            historyArray.forEach(item => {
+                if(distributionCounters[item.discount]) distributionCounters[item.discount]++;
+            });
+
+            // Populate matching table data
+            const tbody = document.getElementById('log-table-body');
+            if (historyArray.length > 0) {
+                tbody.innerHTML = '';
+                historyArray.reverse().forEach(log => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${new Date(log.timestamp).toLocaleString()}</td>
+                        <td><code>${log.coupon}</code></td>
+                        <td><span class="badge">${log.discount}</span></td>
+                        <td><span style="color:#30d158;"><i class="fa-solid fa-shield"></i> Fingerprint Secure</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Render distribution canvas graphs via ChartJS library
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(distributionCounters),
+                    datasets: [{
+                        label: 'Coupons Granted',
+                        data: Object.values(distributionCounters),
+                        backgroundColor: 'rgba(212, 175, 55, 0.6)',
+                        borderColor: '#d4af37',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8e8e93' } },
+                        x: { grid: { display: false }, ticks: { color: '#8e8e93' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
